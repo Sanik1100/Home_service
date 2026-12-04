@@ -14,6 +14,7 @@ const PaymentDashboard = () => {
     const [customEndDate, setCustomEndDate] = useState('')
 
     const { role, id } = useParams()
+    const API_BASE_URL = import.meta.env.VITE_API_URL
 
     // Khalti number management states
     const [khaltiSetupStep, setKhaltiSetupStep] = useState('checking')
@@ -28,7 +29,7 @@ const PaymentDashboard = () => {
     const checkKhaltiStatus = async () => {
         setKhaltiLoading(true)
         try {
-            const Response = await fetch(`http://localhost:5000/api/payment/check-khalti-number?role=${role}&id=${id}`, {
+            const Response = await fetch(`${API_BASE_URL}/api/payment/check-khalti-number?role=${role}&id=${id}`, {
                 method: 'GET',
                 credentials: 'include',
             })
@@ -65,7 +66,7 @@ const PaymentDashboard = () => {
         setKhaltiError('')
 
         try {
-            const Response = await fetch(`http://localhost:5000/api/payment/update-khalti-number`, {
+            const Response = await fetch(`${API_BASE_URL}/api/payment/update-khalti-number`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -104,7 +105,7 @@ const PaymentDashboard = () => {
         setError('')
 
         try {
-            const Response = await fetch(`http://localhost:5000/api/payment/getPayments`, {
+            const Response = await fetch(`${API_BASE_URL}/api/payment/getPayments`, {
                 method: 'GET',
                 credentials: 'include',
             })

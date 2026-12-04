@@ -73,6 +73,7 @@ export const isClientProfileComplete = async (req, res) => {
 export const profile = async (req, res) => {
   try {
     const idToFind = req.body.userId || req.user.id;
+    console.log("Looking for client with id:", idToFind);
 
     const user = await Client.findOne({ client_id: idToFind })
       .populate('client_id', '-password')

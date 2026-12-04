@@ -141,12 +141,49 @@ app.get('/reverse-geocode', async (req, res) => {
     return res.status(400).json({ error: 'Missing lat or lon query params' })
   }
 
-  const ORS_API_KEY = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhYzc3NTgwMzE4YTQyMTViZDYxMmViZmNkMjIzYjAwIiwiaCI6Im11cm11cjY0In0="
-  const url = `https://api.openrouteservice.org/geocode/reverse?api_key=${ORS_API_KEY}&point.lat=${lat}&point.lon=${lon}`
+  const ORS_API_KEY = process.env.ORS_API_KEY
 
+  if(!ORS_API_KEY){
+    console.error('ORS_API_KEY is not configured')
+    return res.status(500).json({error: 'Geocoding service is not configured'})
+  }
+  const url = new URL('https://api.heigit.org/pelias/v1/reverse')
+  url.searchParams.set('api_key',ORS_API_KEY)
+  url.searchParams.set('point.lat',lat)
+  url.searchParams.set('point.lon',lon)
   try {
-    const response = await fetch(url)
-    const data = await response.json()
+const response = await fetch(url)
+const rawText = await response.text()
+
+if (!response.ok) {
+  console.error(
+    'ORS reverse geocoding failed:',
+    response.status,
+    response.headers.get('content-type'),
+    rawText.slice(0, 300)
+  )
+
+  return res.status(502).json({
+    error: 'Geocoding service request failed'
+  })
+}
+
+let data
+
+try {
+  data = JSON.parse(rawText)
+} catch (error) {
+  console.error(
+    'ORS returned invalid JSON:',
+    response.headers.get('content-type'),
+    rawText.slice(0, 300)
+  )
+
+  return res.status(502).json({
+    error: 'Invalid response from geocoding service'
+  })
+}
+
 
     if (!data.features || data.features.length === 0) {
       return res.status(404).json({ error: 'No address found' })
@@ -175,12 +212,26 @@ app.get('/geocode', async (req, res) => {
     return res.status(400).json({ error: "Missing required query param 'q'" })
   }
 
-  const ORS_API_KEY = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhYzc3NTgwMzE4YTQyMTViZDYxMmViZmNkMjIzYjAwIiwiaCI6Im11cm11cjY0In0="
-  const url = `https://api.openrouteservice.org/geocode/search?api_key=${ORS_API_KEY}&text=${encodeURIComponent(locationName)}&size=1`
+  const ORS_API_KEY = process.env.ORS_API_KEY
+
+  if (!ORS_API_KEY) {
+    console.error('ORS_API_KEY is not configured')
+    return res.status(500).json({ error: 'Geocoding service is not configured' })
+  }
+
+  const url = new URL('https://api.openrouteservice.org/geocode/search')
+  url.searchParams.set('api_key',ORS_API_KEY)
+  url.searchParams.set('text',locationName)
+  url.searchParams.set('size','1')
 
   try {
     const response = await fetch(url)
     const data = await response.json()
+
+    if (!response.ok) {
+      console.error('ORS geocoding request failed:', response.status)
+      return res.status(502).json({ error: 'Geocoding service request failed' })
+    }
 
     if (!data.features || data.features.length === 0) {
       return res.status(404).json({ error: 'No results found' })
@@ -197,4 +248,50 @@ app.get('/geocode', async (req, res) => {
   }
 })
 
+app.post('/directions', async (req,res) => {
+	const ORS_API_KEY = process.env.ORS_API_KEY
+	if (!ORS_API_KEY) {
+	  console.error('ORS_API_KEY  is not configured')
+	  return res.status(500).json({
+	    error: 'Directions service is not configured'
+	})
+	}
+	const {coordinates} = req.body
+	if (!Array.isArray(coordinates) || coordinates.length !== 2) {
+	  return res.status(400).json({
+		error: 'Two coordinates are required'
+	})
+	}
+
+	try {
+	const response = await fetch(
+	'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+	{
+	method : 'POST',
+	headers: {
+	  Authorization: ORS_API_KEY,
+	  'Content-Type' : 'application/json'
+	},
+	body: JSON.stringify({coordinates})
+	}
+	)
+
+	const rawText = await response.text()
+
+	if (!response.ok) {
+	  console.error('ORS directions request failed',response.status,rawText.slice(0,300))
+	  return res.status(502).json({
+		error: 'Directions service request failed',
+    status: response.status
+	})
+	}
+  const data = JSON.parse(rawText)
+	res.json(data)
+	} catch (err) {
+	console.error('Directions error:',err)
+	res.status(500).json({
+	error: 'Failed to fetch directions'
+	})
+	}
+	})
 export default app

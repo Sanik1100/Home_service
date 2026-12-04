@@ -32,7 +32,7 @@ import {
 } from 'lucide-react'
 
 // Move constants outside component to prevent recreation
-const API_BASE_URL = 'http://localhost:5000/api'
+const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api`
 
 const STATUS_COLORS = {
   pending: 'bg-yellow-100 text-yellow-800',

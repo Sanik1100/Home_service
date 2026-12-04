@@ -91,8 +91,8 @@ const Client_Signup = () => {
 
     const googleHref =
         userType === 'technician'
-            ? 'http://localhost:5000/auth/google?userType=technician'
-            : 'http://localhost:5000/auth/google?userType=client'
+            ? `${import.meta.env.VITE_API_URL}/auth/google?userType=technician`
+            : `${import.meta.env.VITE_API_URL}/auth/google?userType=client`
 
     return (
         <>

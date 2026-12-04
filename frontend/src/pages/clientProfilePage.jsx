@@ -46,7 +46,7 @@ export default function ClientProfile() {
       const lname = user?.lname || ''
 
       try {
-        const statusResponse = await fetch('http://localhost:5000/api/clients/getClientprofilestatus', {
+        const statusResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/clients/getClientprofilestatus`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -76,7 +76,7 @@ export default function ClientProfile() {
             profilePic: '',
           })
         } else {
-          const profileResponse = await fetch('http://localhost:5000/api/clients/getClientProfile', {
+          const profileResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/clients/getClientProfile`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -133,8 +133,8 @@ export default function ClientProfile() {
       }
 
       const endpoint = forFirstTime
-        ? 'http://localhost:5000/api/clients/createClient'
-        : 'http://localhost:5000/api/clients/updateClient'
+        ? `${import.meta.env.VITE_API_URL}/api/clients/createClient`
+        : `${import.meta.env.VITE_API_URL}/api/clients/updateClient`
 
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -214,7 +214,7 @@ export default function ClientProfile() {
 
   const createConversations = async (receiverId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/chats/createConversations`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/chats/createConversations`, {
         method: "POST",
         credentials:'include',
         headers: {

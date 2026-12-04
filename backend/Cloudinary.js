@@ -1,9 +1,9 @@
 import { v2 as cloudinary } from 'cloudinary'
 
 cloudinary.config({
-  cloud_name: 'dfm2ici5c',
-  api_key: '931274351696847',
-  api_secret: 'hiuqsdYnTE_8bym4k_Hmm8YVtTk',
+  cloud_name: 'dc9ivsifb',
+  api_key: '658289968518446',
+  api_secret: 'xbFvF_X21krvIQHDWmjTuPqrw9M',
 });
 
 export default cloudinary

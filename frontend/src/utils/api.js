@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-const ip = "http://localhost:5000"
+const API_BASE_URL = import.meta.env.VITE_API_URL
 
 const api = axios.create({
-  baseURL:  ip,
+  baseURL:  API_BASE_URL,
   withCredentials: true, // optional, needed if you're using cookies
 })
 

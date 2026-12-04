@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { Calendar, Clock, User, Phone, Mail, MapPin, CheckCircle, XCircle, Play, Square, Edit, Eye, Filter, ChevronLeft, ChevronRight, Star, MessageSquare, Navigation, BarChart3, Search, CreditCard, X } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 
-const API_BASE_URL = 'http://localhost:5000'
-const FRONTEND_URL = 'http://localhost:5173'
+const API_BASE_URL = import.meta.env.VITE_API_URL
+const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL
 
 // Enhanced Refund Payment Callback Component with detailed debugging
 const RefundPaymentCallback = ({ onComplete }) => {
@@ -206,7 +206,7 @@ const RefundPaymentCallback = ({ onComplete }) => {
         )}
 
         {/* Debug Information Panel - Only show in development */}
-        {process.env.NODE_ENV === 'development' && (
+        {import.meta.env.DEV === 'development' && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4 text-left">
             <h4 className="font-bold text-yellow-800 mb-2">Debug Information:</h4>
             <div className="max-h-40 overflow-y-auto text-xs text-yellow-700 space-y-1">
@@ -244,7 +244,7 @@ const RefundPaymentCallback = ({ onComplete }) => {
           )}
 
           {/* Debug button - Only show in development */}
-          {process.env.NODE_ENV === 'development' && (
+          {import.meta.env.DEV === 'development' && (
             <button
               onClick={() => {
                 console.log('Current debugInfo:', debugInfo)
@@ -465,7 +465,7 @@ const BookingDashboard = () => {
   const [formData, setFormData] = useState({})
   const [formErrors, setFormErrors] = useState({})
 
-  const API_BASE = 'http://localhost:5000/api/bookings'
+  const API_BASE = `${import.meta.env.VITE_API_URL}/api/bookings`
 
   // Enhanced callback detection for refund - similar to first code
   useEffect(() => {

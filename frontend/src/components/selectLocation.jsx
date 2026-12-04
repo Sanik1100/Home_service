@@ -81,13 +81,13 @@ export function SelectLocationOverlay({ onLocationConfirm, onClose }) {
   // Function to get route information using OpenRouteService API
 const getRouteInfo = async (startLat, startLng, endLat, endLng) => {
   try {
-    const ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhYzc3NTgwMzE4YTQyMTViZDYxMmViZmNkMjIzYjAwIiwiaCI6Im11cm11cjY0In0='
-    const response = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/geojson", {
+    const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/directions`, {
       method: "POST",
       headers: {
-        Authorization: ORS_API_KEY,
         "Content-Type": "application/json",
       },
+      credentials: "include",
       body: JSON.stringify({
         coordinates: [
           [startLng, startLat],
@@ -95,6 +95,10 @@ const getRouteInfo = async (startLat, startLng, endLat, endLng) => {
         ],
       }),
     })
+    if (!response.ok) {
+      throw new Error("Failed to get route information")
+    }
+
 
     const data = await response.json()
 
@@ -116,7 +120,7 @@ const getRouteInfo = async (startLat, startLng, endLat, endLng) => {
   // Function to get place name from coordinates
   const getLocationName = async (lat, lng) => {
     try {
-      const url = `http://localhost:5000/reverse-geocode?lat=${lat}&lon=${lng}`
+      const url = `${import.meta.env.VITE_API_URL}/reverse-geocode?lat=${lat}&lon=${lng}`
       const response = await fetch(url)
       const data = await response.json()
       return data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`

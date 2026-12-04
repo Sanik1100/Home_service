@@ -81,7 +81,7 @@ const HomePageFunc = () => {
 
         try {
             // Replace with your actual API endpoint
-            const response = await fetch('http://localhost:5000/api/auth/contact', {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/contact`, {
                 method: 'POST',
                 credentials:'include',
                 headers: {

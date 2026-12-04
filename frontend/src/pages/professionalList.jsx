@@ -25,7 +25,7 @@ const TechnicianDisplayPage = () => {
     const getTechnicians = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/technicians/filteredTechnicians?category=${encodeURIComponent(selectedService)}`, {
+         `${import.meta.env.VITE_API_URL}/api/technicians/filteredTechnicians?category=${encodeURIComponent(selectedService)}`, {
           method: 'GET',
           credentials: 'include',
         }
@@ -37,7 +37,9 @@ const TechnicianDisplayPage = () => {
 
         const data = await response.json()
 
-        const formatted = data.map((tech) => ({
+        const formatted = data
+        .filter((tech) => tech && tech.user)
+        .map((tech) => ({
           _id: tech._id || '',
           userId: tech.user._id,
           name: `${tech.user.fname} ${tech.user.lname}`,
@@ -80,7 +82,7 @@ const TechnicianDisplayPage = () => {
         try {
           // Try to fetch ratings from reviews endpoint first
           const reviewsResponse = await fetch(
-            `http://localhost:5000/api/bookings/${tech._id}/reviews`,
+            `${import.meta.env.VITE_API_URL}/api/bookings/${tech._id}/reviews`,
             {
               method: 'GET',
               credentials: 'include',
@@ -106,7 +108,7 @@ const TechnicianDisplayPage = () => {
           // If reviews endpoint fails, try to fetch from ratings endpoint (if exists)
           try {
             const ratingsResponse = await fetch(
-              `http://localhost:5000/api/technicians/${tech._id}/ratings?service=${encodeURIComponent(selectedService)}`,
+              `${import.meta.env.VITE_API_URL}/api/technicians/${tech._id}/ratings?service=${encodeURIComponent(selectedService)}`,
               {
                 method: 'GET',
                 credentials: 'include',
@@ -195,7 +197,7 @@ const TechnicianDisplayPage = () => {
 
   const createConversations = async (receiverId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/chats/createConversations`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/chats/createConversations`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -270,7 +272,7 @@ const TechnicianDisplayPage = () => {
 
       // Use the same API endpoint we created for the reviews page
       const response = await fetch(
-        `http://localhost:5000/api/bookings/${technicianId}/reviews`,
+        `${import.meta.env.VITE_API_URL}/api/bookings/${technicianId}/reviews`,
         {
           method: 'GET',
           credentials: 'include',
