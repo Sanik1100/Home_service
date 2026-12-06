@@ -15,7 +15,7 @@ jobs:
   frontend-ci:
     name:  Frontend Lint and Build
     runs-on:  ubuntu-latest
-    
+
     defaults:
       run:
         working-directory:  frontend
@@ -65,16 +65,17 @@ jobs:
       -  name:  Validate backend syntax
          run:  node --check server.js
 
-aws-auth-test:
-name: AWS OIDC Authentication
-runs-on: ubuntu-latest
-if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-  steps:
-    - name: Configure AWS Credentials
-      uses:  aws-actions/configure-aws-credentials@v4
-      with:
-        role-to-assume:
+  aws-auth-test:
+    name: AWS OIDC Authentication
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Configure AWS Credentials
+        uses:  aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume:
           arn:aws:iam::818360848045:role/GitHubActionsHomeServiceRole
           aws-region: ap-southeast-2
-    - name: Verify AWS identity
-      run: aws sts get-caller-identity
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
