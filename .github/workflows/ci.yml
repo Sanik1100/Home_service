@@ -7,6 +7,9 @@ on:
   pull_request:
     branches:
       -  main
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   frontend-ci:
@@ -57,7 +60,21 @@ jobs:
            cache-dependency-path:  backend/package-lock.json
 
       -  name:  Install dependencies
-         run:  npm ci --omit-dev
+         run:  npm ci --omit=dev
 
       -  name:  Validate backend syntax
          run:  node --check server.js
+
+aws-auth-test:
+name: AWS OIDC Authentication
+runs-on: ubuntu-latest
+if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  steps:
+    - name: Configure AWS Credentials
+      uses:  aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume:
+          arn:aws:iam::818360848045:role/GitHubActionsHomeServiceRole
+          aws-region: ap-southeast-2
+    - name: Verify AWS identity
+      run: aws sts get-caller-identity
