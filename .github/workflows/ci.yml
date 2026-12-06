@@ -126,7 +126,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.34.0
         with:
           image-ref: 818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-backend:${{ github.sha }}
           format: table
