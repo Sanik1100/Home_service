@@ -32,7 +32,7 @@ const ClientBookingDashboard = () => {
       const queryParams = new URLSearchParams({
         page: page.toString(),
         limit: '10',
-        ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v))
+        ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
       })
 
       const response = await fetch(`${API_BASE}?${queryParams}`, {

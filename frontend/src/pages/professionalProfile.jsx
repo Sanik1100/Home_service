@@ -1030,7 +1030,7 @@ export default function TechnicianProfile() {
   )
 }
 
-function InputGroup({ icon, label, isEditing, required, children }) {
+function InputGroup({ icon, label, required, children }) {
   return (
     <div className="group">
       <div className="flex items-start space-x-4">

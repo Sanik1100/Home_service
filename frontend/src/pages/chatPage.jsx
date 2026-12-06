@@ -99,7 +99,7 @@ const MessagingApp = () => {
 
             if (response.status === 404) {
                 // Handle "no conversations found" case - this is not an error
-                const data = await response.json()
+
                 setConversations([])
                 // Don't set an error for this case, it's a normal state
                 console.log('No conversations found')
@@ -391,7 +391,7 @@ const MessagingApp = () => {
                                             {selectedConversation.otherParticipant?.fname} {selectedConversation.otherParticipant?.lname}
                                         </div>
                                     </div>
-                                </div>  
+                                </div>
                             </div>
 
                             {/* Messages */}
@@ -531,72 +531,72 @@ const MessagingApp = () => {
             flex-direction: column;
             height: calc(100vh - 4rem);
           }
-          
+
           .md\\:w-96 {
             width: 100% !important;
             height: 35vh;
             min-height: 250px;
             max-height: 300px;
           }
-          
+
           .flex-1.bg-white.shadow-xl.flex.flex-col {
             height: 65vh;
             min-height: 400px;
           }
-          
+
           .overflow-y-auto.h-full.pb-20 {
             padding-bottom: 1rem;
           }
-          
+
           .p-4 {
             padding: 0.75rem;
           }
-          
+
           .p-5 {
             padding: 1rem;
           }
         }
-        
+
         @media (max-width: 480px) {
           .md\\:w-96 {
             height: 30vh;
             min-height: 200px;
           }
-          
+
           .flex-1.bg-white.shadow-xl.flex.flex-col {
             height: 70vh;
           }
-          
+
           .max-w-xs {
             max-width: 85%;
           }
-          
+
           .md\\:max-w-md {
             max-width: 85%;
           }
-          
+
           .lg\\:max-w-lg {
             max-width: 85%;
           }
-          
+
           .xl\\:max-w-xl {
             max-width: 85%;
           }
-          
+
           .px-4 {
             padding-left: 0.75rem;
             padding-right: 0.75rem;
           }
-          
+
           .py-3 {
             padding-top: 0.75rem;
             padding-bottom: 0.75rem;
           }
-          
+
           .p-3 {
             padding: 0.5rem;
           }
-          
+
           .gap-3 {
             gap: 0.5rem;
           }

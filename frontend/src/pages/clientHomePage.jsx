@@ -4,7 +4,7 @@ import ClientNavbar from "../components/NavBarForClientAndProfessional"
 import SideBar from "../components/SideBar"
 import SideBarOverlay from "../components/SideBarOverlay"
 import ServiceCard from "../components/serviceCard"
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 const ClientPage = () => {
     const [isSideBarOpenC, setIsSideBarOpenC] = useState(false)

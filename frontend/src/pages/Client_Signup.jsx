@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
 import TermsAndCondition from "../components/TermsAndConditon"
 import { toast } from 'sonner'
@@ -31,7 +31,7 @@ const Client_Signup = () => {
 
         setFormData(updatedData)
 
-        const isValidName = (str) => /^[A-Za-z\s\-]+$/.test(str)
+        const isValidName = (str) => /^[A-Za-z\s-]+$/.test(str)
 
         const validatePassword = (password) => {
             const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/

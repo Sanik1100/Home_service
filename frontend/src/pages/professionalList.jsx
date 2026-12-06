@@ -125,7 +125,7 @@ const TechnicianDisplayPage = () => {
                 return
               }
             }
-          } catch (ratingsError) {
+          } catch {
             console.log('Ratings endpoint not available, using fallback')
           }
 
@@ -455,21 +455,24 @@ const TechnicianDisplayPage = () => {
     })
     .sort((a, b) => {
       switch (sortBy) {
-        case 'rating':
+        case 'rating': {
           // Fixed: Use service-specific ratings for sorting
           const ratingA = getRatingForProfession(a._id, selectedService)
           const ratingB = getRatingForProfession(b._id, selectedService)
           return (ratingB.average || 0) - (ratingA.average || 0)
-        case 'price':
+        }
+        case 'price': {
           const rateA = getHourlyRateForService(a.hourlyRate, selectedService)
           const rateB = getHourlyRateForService(b.hourlyRate, selectedService)
           return rateA - rateB
-        case 'experience':
+        }
+        case 'experience': {
           // Fixed: Sort by actual experience years, not tasks completed
           const experienceA = parseExperience(a.experience)
           const experienceB = parseExperience(b.experience)
           console.log(`Sorting: ${a.name} (${a.experience} = ${experienceA}) vs ${b.name} (${b.experience} = ${experienceB})`)
           return experienceB - experienceA // Higher experience first
+        }
         default:
           return 0
       }
@@ -672,7 +675,7 @@ const TechnicianDisplayPage = () => {
                     </button>
                     <button
                       onClick={async() => {
-                        
+
                         const {data}= await createConversations(technician.userId)
                         if (data){
                           handleMessage(technician)

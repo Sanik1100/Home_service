@@ -82,7 +82,7 @@ const ClientLogin = () => {
           setError(rresult.msg || "Login failed. Please try again.")
         }
       }
-    } catch (err) {
+    } catch  {
       setError("Network error. Please check your connection and try again.")
     } finally {
       setLoading(false)
@@ -175,7 +175,7 @@ const ClientLogin = () => {
       } else {
         setForgotError(result.msg || "Invalid OTP")
       }
-    } catch (err) {
+    } catch  {
       // For demo purposes, simulate success
       console.log("Simulating OTP verification...")
       setTimeout(() => {

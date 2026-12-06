@@ -279,7 +279,7 @@ const PaymentCallback = ({ onComplete }) => {
 }
 
 // Enhanced Khalti Payment Overlay with pre-payment validation
-const KhaltiPaymentOverlay = ({ isOpen, onClose, formData, startTime, endTime, onPaymentComplete, totalPrice }) => {
+const KhaltiPaymentOverlay = ({ isOpen, onClose, formData, startTime, endTime, totalPrice }) => {
     const [customerInfo, setCustomerInfo] = useState(null)
     const [paymentInitiating, setPaymentInitiating] = useState(false)
     const [validating, setValidating] = useState(false)

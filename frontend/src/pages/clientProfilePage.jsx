@@ -424,7 +424,7 @@ export default function ClientProfile() {
   )
 }
 
-function InputGroup({ icon, label, isEditing, children }) {
+function InputGroup({ icon, label, children }) {
   return (
     <div className="group">
       <div className="flex items-center space-x-3">

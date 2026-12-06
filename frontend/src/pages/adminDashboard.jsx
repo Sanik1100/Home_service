@@ -167,7 +167,7 @@ const FilterSection = React.memo(({ children }) => (
   </div>
 ))
 
-const StatCard = React.memo(({ icon: Icon, title, value, subtitle, color = 'blue' }) => (
+const StatCard = React.memo(({ icon, title, value, subtitle, color = 'blue' }) => (
   <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
     <div className="flex items-center justify-between">
       <div>
@@ -176,7 +176,7 @@ const StatCard = React.memo(({ icon: Icon, title, value, subtitle, color = 'blue
         {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
       </div>
       <div className={`p-3 bg-${color}-100 rounded-lg`}>
-        <Icon className={`h-6 w-6 text-${color}-600`} />
+        {React.cloneElement(icon, { className: `h-6 w-6 text-${color}-600` })}
       </div>
     </div>
   </div>

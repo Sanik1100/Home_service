@@ -41,7 +41,7 @@ const PaymentDashboard = () => {
             } else {
                 setKhaltiSetupStep('setup')
             }
-        } catch (err) {
+        } catch {
             setKhaltiError('Failed to check Khalti number status')
             setKhaltiSetupStep('setup')
         } finally {
@@ -93,7 +93,7 @@ const PaymentDashboard = () => {
                 // Handle error response
                 setKhaltiError(mockResponse.error || 'Failed to add Khalti number. Please try again.')
             }
-        } catch (err) {
+        } catch {
             setKhaltiError('Failed to add Khalti number. Please try again.')
         } finally {
             setKhaltiLoading(false)
@@ -114,7 +114,7 @@ const PaymentDashboard = () => {
             const payments=mockPayments.payments
 
             setPayments(payments)
-        } catch (err) {
+        } catch {
             setError('Failed to fetch payments')
         } finally {
             setLoading(false)

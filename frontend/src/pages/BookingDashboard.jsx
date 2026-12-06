@@ -74,7 +74,7 @@ const RefundPaymentCallback = ({ onComplete }) => {
     }
   }
 
-  const completeRefundAfterPayment = async (paymentResult) => {
+  const completeRefundAfterPayment = async () => {
     const refundDataStr = sessionStorage.getItem('refundPaymentData')
 
     if (!refundDataStr) {
@@ -264,7 +264,7 @@ const RefundPaymentCallback = ({ onComplete }) => {
 }
 
 // Enhanced Khalti Refund Overlay Component
-const KhaltiRefundOverlay = ({ isOpen, onClose, booking, onRefundComplete }) => {
+const KhaltiRefundOverlay = ({ isOpen, onClose, booking }) => {
   const [customerInfo, setCustomerInfo] = useState(null)
   const [refundInitiating, setRefundInitiating] = useState(false)
   const { technicianId } = useParams()
@@ -485,7 +485,7 @@ const BookingDashboard = () => {
       const queryParams = new URLSearchParams({
         page: page.toString(),
         limit: '10',
-        ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v))
+        ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
       })
 
       const response = await fetch(`${API_BASE}?${queryParams}`, {
@@ -603,15 +603,6 @@ const BookingDashboard = () => {
     return colors[status] || 'bg-gray-100 text-gray-800'
   }
 
-  const getPriorityColor = (priority) => {
-    const colors = {
-      low: 'text-green-600',
-      normal: 'text-blue-600',
-      high: 'text-orange-600',
-      urgent: 'text-red-600'
-    }
-    return colors[priority] || 'text-gray-600'
-  }
 
   const getTechnicianId = (booking) => {
     return typeof booking.technician_id === 'object'

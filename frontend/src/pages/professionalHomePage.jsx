@@ -112,7 +112,6 @@ const ProfessionalPage = () => {
     // Fetch today's bookings
     const fetchTodaysBookings = async (techId) => {
         try {
-            const today = new Date().toISOString().split('T')[0] // YYYY-MM-DD format
 
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/bookings/technician/${techId}/today`, {
                 method: 'GET',
