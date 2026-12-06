@@ -108,3 +108,29 @@ jobs:
           tags: |
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-backend:latest
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-backend:${{ github.sha }}
+
+  backend-trivy-scan:
+    name: Trivy Backend Image Scan
+    runs-on: ubuntu-latest
+    needs:
+      - backend-ecr-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::818360848045:role/GitHubActionsHomeServiceRole
+          aws-region: ap-southeast-2
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-backend:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
