@@ -12,6 +12,7 @@ import { generateAccessToken, generateRefreshToken } from './utils/tokengenerato
 dotenv.config()
 
 const app = express()
+app.set('trust proxy', 1)
 
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -27,7 +28,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false, // set to true if HTTPS
+    secure: process.env.NODE_ENV === 'production', // set to true if HTTPS
     httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   }
@@ -106,7 +107,7 @@ app.get('/auth/google/callback',
     await tokenStoree.save()
 
     const userId = user._id.toString()
-    res.cookie('UserId', userId, { httpOnly: true, secure: false, sameSite: 'Lax' })
+    res.cookie('UserId', userId, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' })
 
     // Set tokens as httpOnly cookies
     res.cookie('accessToken', AccessToken, {
