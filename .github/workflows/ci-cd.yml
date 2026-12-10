@@ -41,7 +41,7 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: ""
-          VITE_FRONTEND_URL: http://52.65.15.207
+          VITE_FRONTEND_URL: https://gharbata.duckdns.org
 
   backend-ci:
     name: Backend Validation
@@ -168,7 +168,7 @@ jobs:
           push: true
           build-args: |
             VITE_API_URL=
-            VITE_FRONTEND_URL=http://52.65.15.207
+            VITE_FRONTEND_URL=https://gharbata.duckdns.org
           tags: |
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-frontend:latest
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-frontend:${{ github.sha }}
