@@ -256,9 +256,8 @@ bookingSchema.index({ 'issues.status': 1 })
 bookingSchema.index({ 'status_history.status': 1 })
 
 // Pre-save middleware to update the updated_at field (removed status tracking from here)
-bookingSchema.pre('save', function (next) {
+bookingSchema.pre('save', function () {
   this.updated_at = new Date()
-  next()
 })
 
 // Virtual for full address
