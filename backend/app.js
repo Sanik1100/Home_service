@@ -1,4 +1,5 @@
 import express from 'express'
+import mongoose from 'mongoose'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import session from 'express-session'
@@ -13,6 +14,18 @@ dotenv.config()
 
 const app = express()
 app.set('trust proxy', 1)
+
+// Application health check
+app.get('/health', (req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'healthy' : 'unhealthy',
+    application: 'GharBata',
+    database: dbConnected ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString()
+  })
+})
 
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
