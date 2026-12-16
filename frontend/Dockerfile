@@ -21,6 +21,9 @@ RUN npm run build
 # Stage 2: Serve using Nginx
 FROM nginx:alpine
 
+# Update Alpine packages, including BusyBox security fixes
+RUN apk upgrade --no-cache
+
 COPY --from=build /app/dist /usr/share/nginx/html
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
