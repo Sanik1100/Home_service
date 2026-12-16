@@ -172,3 +172,143 @@ jobs:
           tags: |
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-frontend:latest
             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-frontend:${{ github.sha }}
+
+  frontend-trivy-scan:
+    name: Trivy Frontend Image Scan
+    runs-on: ubuntu-latest
+    needs:
+      - frontend-ecr-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::818360848045:role/GitHubActionsHomeServiceRole
+          aws-region: ap-southeast-2
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 818360848045.dkr.ecr.ap-southeast-2.amazonaws.com/ghar-bata-frontend:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+
+  deploy-to-ec2:
+    name: Deploy GharBata to EC2
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      -  backend-trivy-scan
+      -  frontend-trivy-scan
+    if:  github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      -  name: Configure AWS Credentials
+         uses: aws-actions/configure-aws-credentials@v4
+         with:
+           role-to-assume: arn:aws:iam::818360848045:role/GitHubActionsHomeServiceRole
+           aws-region: ap-southeast-2
+
+      -  name: Deploy through AWS System Manager
+         shell: bash
+         env:
+           IMAGE_TAG: ${{ github.sha }}
+           EC2_INSTANCE_ID: i-0932d6d3156f27ad5
+         run: |
+           set -euo pipefail
+
+           cat > deploy.sh <<'DEPLOY_SCRIPT'
+           set -eu
+
+           cd /home/ubuntu/gharbata
+
+           echo "Authenticating with Amazon ECR.."
+           aws ecr get-login-password --region ap-southeast-2 | \
+             docker login --username AWS --password-stdin \
+             818360848045.dkr.ecr.ap-southeast-2.amazonaws.com
+
+           export IMAGE_TAG="${{ github.sha }}"
+
+           echo "Pulling application images.."
+           docker compose pull backend frontend
+
+           echo "Updating application containers.."
+           docker compose up -d backend frontend
+
+           echo "Checking application health.."
+           for attempt in $(seq 1 12); do
+             HEALTH=$(docker compose exec -T frontend wget -qO- http://127.0.0.1/health 2>/dev/null || true)
+             if echo "$HEALTH" | grep -q '"status":"healthy"' && \
+                echo "$HEALTH" | grep -q '"database":"connected"'; then
+               echo "GharBata health check passed."
+               echo "$HEALTH"
+               docker compose ps
+               exit 0
+             fi
+
+
+             echo "Health check attempt ${attempt}/12 failed. Retrying..."
+             sleep 5
+           done
+
+           echo "GharBata health check failed."
+           docker compose ps
+           exit 1
+           DEPLOY_SCRIPT
+
+           jq -n --rawfile script deploy.sh \
+               '{commands: [$script]}' > ssm-parameters.json
+
+           echo "Sending deployment command to EC2..."
+
+           COMMAND_ID=$(aws ssm send-command \
+            --region ap-southeast-2 \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Deploy GharBata commit $IMAGE_TAG" \
+            --timeout-seconds 600 \
+            --parameters file://ssm-parameters.json \
+            --query "Command.CommandId" \
+            --output text)
+
+           echo "SSM Command ID: $COMMAND_ID"
+
+           echo "Waiting for deployment result.."
+
+           for attempt in $(seq 1 120); do
+             RESULT=$(aws ssm get-command-invocation \
+               --region ap-southeast-2 \
+               --command-id "$COMMAND_ID" \
+               --instance-id "$EC2_INSTANCE_ID" \
+               --output json 2>/dev/null || true)
+
+             STATUS=$(echo "$RESULT" | jq -r '.Status // "Pending"')
+
+             if [[ "$STATUS" == "Success" ]]; then
+              echo "$RESULT" | jq -r '.StandardOutputContent'
+              echo "Deployment completed successfully."
+              exit 0
+             fi
+
+             case "$STATUS" in
+               Failed|Cancelled|TimedOut|DeliveryTimedOut|ExecutionTimedOut|Undeliverable|Terminated)
+                  echo "$RESULT" | jq -r '.StandardOutputContent'
+                  echo "$RESULT" | jq -r '.StandardErrorContent'
+                  echo "Deployment failed with status: $STATUS"
+                  exit 1
+                  ;;
+             esac
+
+             echo "Deployment status: $STATUS"
+             sleep 5
+           done
+
+
+           echo "Timed out waiting for SSM  deployment result."
+           exit 1
