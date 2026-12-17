@@ -66,3 +66,20 @@ https://gharbata.duckdns.org
 ## Repository
 
 GitHub: https://github.com/Sanik1100/Home_service
+
+## Documentation
+
+Detailed technical documentation is available in the [`docs/`](docs/README.md) directory.
+
+The documentation covers:
+
+- System architecture and infrastructure.
+- AWS services and IAM configuration.
+- CI/CD pipeline implementation.
+- Dockerization and container management.
+- Domain configuration and HTTPS.
+- Monitoring and alerting.
+- Security implementation.
+- Deployment and troubleshooting.
+
+Start with the [Documentation Index](docs/README.md).
