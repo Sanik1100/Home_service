@@ -25,6 +25,7 @@ The main components are:
 
 The following diagram illustrates the application runtime architecture and the supporting AWS deployment and monitoring workflow.
 
+```mermaid
 flowchart TB
     USER["Customers and Service Providers"]
     BROWSER["Web Browser"]
@@ -82,7 +83,7 @@ flowchart TB
     SNS --> EMAIL
 
 ## 3. Application Architecture
-
+```
 ### Frontend
 
 - Built with React and Vite.
