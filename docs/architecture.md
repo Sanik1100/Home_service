@@ -81,9 +81,9 @@ flowchart TB
     BACKEND -->|"Application health"| CW
     CW --> SNS
     SNS --> EMAIL
+```
 
 ## 3. Application Architecture
-```
 ### Frontend
 
 - Built with React and Vite.
